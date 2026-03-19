@@ -27,21 +27,20 @@ def train_test_split_by_time(df, timestamp, user):
         return df
 
     meta_df = {
-        "user_id": np.int64,
         "movie_id": np.int64,
         "rating": np.int64,
-        "timestamp": np.int64,
-        "user_id": np.int64,
+        #"track_id": np.int64,
+        timestamp: np.int64,
         "train_mask": bool,
         "val_mask": bool,
         "test_mask": bool,
     }
 
     df = (
-        df.groupby(user, group_keys=False)
+        df.groupby(user, group_keys=True)
         .apply(train_test_split, meta=meta_df)
         .compute(scheduler="processes")
-        .sort_index()
+        .sort_index().reset_index(drop=False)
     )
     print(df[df[user] == df[user].unique()[0]].sort_values(timestamp))
     return (
